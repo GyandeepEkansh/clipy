@@ -306,6 +306,25 @@ describe("long captures", () => {
     });
     expect(v2(plan).some((m) => m.source === "click")).toBe(true);
   });
+
+  it("does not exhaust the standalone click budget with clicks outside the recorded window (#341)", async () => {
+    const click = (time_ms: number, x: number) => ({ kind: "down", time_ms, x, y: 40, button: 1 });
+    const visible = click(18000, 40);
+    const outside = Array.from({ length: 8 }, (_, i) => click((i + 1) * 2000, 800));
+
+    const { plan } = await planMoments({
+      schemaVersion: 2,
+      durationMs: 21000,
+      transcript: [],
+      clickElements: [],
+      interactionSelection: "bounded sample; full stream retained locally",
+      capture: { x: 0, y: 0, width: 200, height: 200 },
+      interactions: [...outside, visible],
+    });
+
+    const frames = v2(plan).map((m) => m.frame_at_ms);
+    expect(frames).toContain(18000);
+  });
 });
 
 describe("long typing sessions", () => {
