@@ -89,6 +89,14 @@ describe("findExecutable on Windows", () => {
     const tool = stub(dir, "tool.EXE");
     expect(findExecutable("tool", "win32", { Path: dir })).toBe(tool);
   });
+
+  it("resolves executables from quoted PATH entries with spaces", () => {
+    const dir = mkdtempSync(join(tmpdir(), "clipy proc space "));
+    tempDirs.push(dir);
+    const ffmpeg = stub(dir, "ffmpeg.exe");
+    expect(findExecutable("ffmpeg", "win32", { PATH: `"${dir}"`, PATHEXT: ".exe" })).toBe(ffmpeg);
+    expect(ffmpegPath("win32", { PATH: `"";"${dir}"`, PATHEXT: ".exe" })).toBe(ffmpeg);
+  });
 });
 
 describe("ffmpegPath", () => {
